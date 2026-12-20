@@ -1,0 +1,259 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>V6.1 · Leveling lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#152d40;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1200px;padding:26px 30px 40px;margin:auto}header,.row,.bar,.tags,.buttons{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1.6px;line-height:1.3}
+h2{font-size:17px;letter-spacing:-.4px}header{margin-bottom:20px}
+small,.cap{font:600 11px/1.6 ui-monospace,Consolas,monospace;letter-spacing:1.3px;text-transform:uppercase;color:#536c7d}
+button,select{font:600 13px system-ui;cursor:pointer;border:1px solid #c9d6df;background:white;color:#18394d;padding:10px 14px;border-radius:8px}
+button:hover{filter:brightness(.95)}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #50aced;outline-offset:2px}
+.primary{background:#006e61;color:white;border-color:#006e61}button[aria-pressed=true]{background:#14384d;border-color:#14384d;color:white}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 324px;gap:18px;align-items:start}
+.panel{background:white;border:1px solid #dae3e9;border-radius:16px;overflow:hidden}
+.scene{background:#102537;color:white;border-color:#102537;position:relative}
+.scene .bar{padding:15px 18px 0}.scene .cap{color:#b2cbd6}
+#play{min-width:80px}#anim{height:clamp(235px,26vw,312px)}canvas{display:block;width:100%}
+output,.number,td{font-variant-numeric:tabular-nums}output{font-weight:600}
+.scene .bar strong{font-size:13px;color:#8de4d8}
+.transport{display:flex;align-items:center;gap:13px;background:#19354a;padding:12px 16px}
+.transport button{padding:7px 12px;color:white;background:#24475e;border-color:#527184}
+input{margin:0;accent-color:#067266;cursor:pointer;width:100%;min-width:0}
+.transport input{accent-color:#69e6d0}.transport output{font:13px monospace;white-space:nowrap}
+aside,.plot,.study{padding:20px}.layout>div,.layout>aside{min-width:0}.plot,.study{margin-top:16px}
+.seg{display:flex;margin:14px 0 10px;gap:5px}.seg button{flex:1;padding:9px 6px}
+.desc,#tip,details,p{font-size:13px;color:#4c6578}.desc{min-height:60px}
+.slider{display:block;margin-top:13px;font-size:13px;font-weight:500}.slider input{margin-top:9px;display:block}
+.slider output{color:#006a60;font:600 14px ui-monospace,monospace}
+.slider.off{opacity:.46}.off input{cursor:default}
+hr{border:0;border-top:1px solid #e1e8ed;margin:20px 0 15px}
+#tip{padding:12px;background:#ebf6f3;border-radius:8px;color:#20554e;margin-top:18px;min-height:74px}
+.row button{padding:6px 9px}
+#plot{height:211px;touch-action:pan-y;cursor:crosshair}
+.tags{justify-content:flex-start;gap:15px;font-size:12px;font-weight:600;margin:12px 0 2px}
+.tags span:before{content:"";display:inline-block;width:17px;border-top:3px solid var(--c);vertical-align:middle;margin-right:6px}
+.tags span:first-child:before{border-top-style:dashed}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:7px}
+#metrics div{padding:10px;background:#f0f5f7;border-radius:8px}
+#metrics small{display:block;font:500 12px system-ui;text-transform:none;letter-spacing:0}
+#metrics b{display:block;font-size:clamp(16px,2vw,21px);letter-spacing:-.6px}
+#warning{color:#954000}#warning:not(:empty){margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0}th,td{text-align:right;padding:8px 6px;border-bottom:1px solid #e2e8ed}th:first-child,td:first-child{text-align:left}
+th{color:#526778;font-weight:600}tr.chosen{background:#e6f6f1}
+details{margin-top:18px}summary{font-weight:700;cursor:pointer}details p{margin-top:10px}
+#reset{font-size:12px}.bar small{letter-spacing:.5px}
+@media(max-width:920px){.layout{grid-template-columns:1fr}.desc{min-height:0}aside{display:grid;grid-template-columns:1fr 1fr;gap:20px}aside hr{display:none}#tip{min-height:0}main{padding:16px}.plot,.study,aside{padding:15px}}
+@media(max-width:560px){main{padding:12px}.scene .bar{padding:12px 12px 0}.transport{padding:11px 8px;gap:6px}.transport button{padding:7px 8px}.transport output{font-size:11px}#anim{height:220px}aside{display:block}aside hr{display:block}#metrics{grid-template-columns:1fr 1fr}th,td{font-size:12px;padding:8px 3px}.tags{gap:9px;font-size:11px}#plot{height:192px}.buttons{gap:5px}}
+</style></head><body><main>
+<header><div><div class="cap">V6.1 &nbsp; / &nbsp; Two-axis simulation</div><h1>Leveling lab</h1><p>Can the platform stay level as the frame tips?</p></div>
+<div class="buttons"><button id="reset">Reset example</button><button id="export" class="primary">Export run ↓</button></div></header>
+<div class="layout"><div>
+<section class="panel scene">
+<div class="bar"><div class="cap">Virtual bench &nbsp; · &nbsp; 100 Hz</div><strong id="phase">Level reference</strong></div>
+<canvas id="anim" role="img" aria-label="Three-dimensional view of the frame, two pivot rings and moving platform"></canvas>
+<div class="transport"><button id="play">Play</button><button id="replay" aria-label="Replay from start">↺ Replay</button><input aria-label="Simulation time" id="time" type="range" min="0" max="500" value="0"><output id="clock">0.00 s</output></div></section>
+<section class="panel plot">
+<div class="row"><h2>Angle over time</h2><div id="axis"><button aria-pressed="true" data-axis="0">Pitch</button> <button aria-pressed="false" data-axis="1">Roll</button></div></div>
+<div class="tags"><span style="--c:#b46219">Frame</span><span style="--c:#007d70">Platform</span><span style="--c:#b3dcce">±0.25° target band</span></div>
+<canvas id="plot" role="img" aria-label="Frame and platform angle over five seconds. Scrub with the time slider."></canvas>
+<div id="metrics"></div><p id="warning"></p></section>
+</div>
+<aside class="panel">
+<div><div class="row"><h2>Feedback</h2><small>Target 0°</small></div>
+<div class="seg" id="modes"><button data-mode="Off">Off</button><button data-mode="P">P</button><button data-mode="PD">PD</button><button data-mode="PID">PID</button></div>
+<p class="desc" id="about"></p>
+<div id="gains"></div>
+<p id="tip"></p></div>
+<div><hr><h2>Frame tilt</h2><p>The frame tips once and holds its angle.</p><div id="tilts"></div><hr>
+<div class="row"><h2>Playback</h2><select aria-label="Playback speed" id="speed"><option value=".25">¼ speed</option><option value=".5" selected>½ speed</option><option value="1">Real time</option></select></div>
+<p style="margin-top:10px">Use the time slider to inspect a moment. The chart covers the full run.</p>
+</div></aside></div>
+<section class="panel study"><div class="row"><h2 id="caption">Compare presets</h2><small>Same frame motion</small></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Mode</th><th>Peak tilt</th><th>Overshoot</th><th>Final angle</th><th>Settling</th></tr></thead><tbody id="compare"></tbody></table></div>
+<p>Choose a mode to load its preset. Adjusting a gain adds a custom row. A dash means the platform did not stay in the target band for the final 0.5 s.</p>
+<details><summary>How the feedback and measurements work</summary>
+<p><b>Virtual sensor.</b> Each axis uses the frame tilt plus the relative joint angle as the platform angle. The ideal sensor measures this angle on the moving platform. An IMU attached to the stationary case would measure something different.</p>
+<p><b>Feedback.</b> Every 10 ms, error = 0° − platform angle. Joint command = Kp × error + Ki × accumulated error − Kd × platform rate. The controller limits its request to ±15° and pauses accumulation when the error would push it further into that limit.</p>
+<p><b>Measurement.</b> The frame begins moving at 0.35 s and finishes at 0.50 s. Peak tilt is the largest absolute platform angle. Overshoot measures the largest excursion past zero opposite the frame tilt after 0.50 s. Settling counts from 0.50 s until the response stays within ±0.25° for the rest of the recording, with at least 0.5 s remaining. Final angle is sampled at 5 s.</p>
+<p><b>Assumptions.</b> A damped second-order joint follows each commanded position. Natural frequency 15 rad/s, damping ratio 0.45, integration step 2 ms. The axes are independent and the animation uses small-angle geometry. No backlash, sensor noise, sensor filtering or transport delay. This is an educational model of an unloaded leveling platform. Model gains and command limits are illustrative and have no hardware calibration.</p>
+</details></section>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id), rad=Math.PI/180, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const presets={Off:[0,0,0],P:[2,0,0],PD:[2,0,.1],PID:[2,6,.1]};
+const explain={Off:'Both joints stay neutral. The platform follows the frame.',P:'Proportional feedback pushes against the current tilt. A small remaining error keeps the joint displaced.',PD:'Derivative feedback reacts to angular speed. It can reduce oscillation while the platform moves.',PID:'Integral feedback remembers persistent error, so the joint can hold a correction even when the error reaches zero.'};
+const guide={Off:'Start with the dashed and solid lines together. Switch to P to see feedback oppose the tilt.',P:'Try doubling Kp from 2 to 4. Watch the final angle and the ripples just after the frame moves.',PD:'Slide Kd to zero and then back to 0.10. Compare the first half-second of motion.',PID:'Set Ki to zero, then restore it to 6. Check how the final angle changes.'};
+let mode='P',axis=0,tracks,idx=0,playing=false,then=0,elapsed=0;
+const angle=x=>(Math.abs(x)<.005?0:x).toFixed(2)+'°';
+function slider(group,id,label,min,max,step,value,places){
+ $(group).insertAdjacentHTML('beforeend','<label class="slider" id="L'+id+'"><span class="row">'+label+'<output id="V'+id+'"></output></span><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></label>');
+ $(id).oninput=()=>{if(id==='pitch'||id==='roll')axis=+(id==='roll');refresh(false)};
+ $(id).onchange=()=>run(true);
+}
+slider('gains','kp','Kp · Proportional',0,8,.1,2);
+slider('gains','ki','Ki · Integral (1/s)',0,12,.25,0);
+slider('gains','kd','Kd · Derivative (s)',0,.3,.01,0);
+slider('tilts','pitch','Pitch',-10,10,.5,5);
+slider('tilts','roll','Roll',-10,10,.5,0);
+const gains=()=>['kp','ki','kd'].map(k=>+$(k).value);
+function simulate(amp,[kp,ki,kd]){
+ let q=0,w=0,I=0,prev=0,a=[];
+ for(let i=0;i<=500;i++){
+  let t=i/100,frame=amp*(1-Math.cos(Math.PI*clamp((t-.35)/.15,0,1)))/2;
+  let p=frame+q,e=-p,rate=(p-prev)*100;prev=p;
+  let u=kp*e+ki*I-kd*rate,cmd=clamp(u,-15,15);
+  a.push({t,frame,p,q,cmd,clip:+(cmd!==u)});
+  if((u-cmd)*e<=0)I+=e*.01;
+  for(let j=0;j<5;j++){w+=.002*(225*(cmd-q)-13.5*w);q+=.002*w}
+ }
+ return a;
+}
+function stats(a){
+ const sign=a[500].frame<0?-1:1;
+ let last=49,peak=0,over=0;
+ a.forEach(({p},i)=>{peak=Math.max(peak,Math.abs(p));if(i>=50){if(Math.abs(p)>.25)last=i;over=Math.max(over,-sign*p)}});
+ return [angle(peak),angle(over),angle(a[500].p),last<=449?((last-49)/100).toFixed(2)+' s':'—'];
+}
+function canvas(id){
+ let c=$(id),w=c.clientWidth,h=c.clientHeight,d=Math.min(2,window.devicePixelRatio||1);
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+ const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+ return [g,w,h];
+}
+function drawBench(){
+ const [c,W,H]=canvas('anim'),P=tracks[0][idx],R=tracks[1][idx];
+ const S=Math.min(W/480,H/275),cx=W*.5,cy=H*.47;
+ const view=.48,az=.56,co=Math.cos,si=Math.sin;
+ function project([x,y,z],p,r){
+  let a=p*rad,b=r*rad;
+  let Y=co(b)*y-si(b)*z,Z=si(b)*y+co(b)*z;
+  let X=co(a)*x+si(a)*Z;Z=co(a)*Z-si(a)*x;
+  let u=X*co(az)-Y*si(az),v=X*si(az)+Y*co(az);
+  return [cx+S*u,cy+S*(v*si(view)-Z*co(view))];
+ }
+ function path(points,p,r,fill,stroke,thick=1){
+  c.beginPath();points.forEach((pt,i)=>{let [x,y]=project(pt,p,r);if(i)c.lineTo(x,y);else c.moveTo(x,y)});
+  if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=thick;c.stroke()}
+ }
+ function rect(x,y,w,h,z){return [[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z]]}
+ function disk(x,y,z,r){return Array.from({length:41},(_,i)=>[x+r*co(i*Math.PI/20),y+r*si(i*Math.PI/20),z])}
+ function box(x,y,w,h,z,d,p,r,top,side,edge){
+  let q=rect(x,y,w,h,z),l=rect(x,y,w,h,z-d);
+  for(let i of [1,2])path([q[i],q[i+1],l[i+1],l[i]],p,r,side,edge,.65);
+  path(q,p,r,top,edge,.95)
+ }
+ function arc(radius,z,start,end){
+  return Array.from({length:65},(_,i)=>{let t=start+(end-start)*i/64-az;return [radius*co(t),radius*si(t),z]});
+ }
+ function ring(big,small,p,r,front,top,side,edge){
+  let a=front?0:Math.PI,b=a+Math.PI;
+  path([...arc(front?big:small,0,a,b),...arc(front?big:small,-16,b,a)],p,r,side,edge,.8);
+  path([...arc(big,0,a,b),...arc(small,0,b,a)],p,r,top,edge,1);
+  for(let k=0;k<8;k++){let t=k*Math.PI/4;if((si(t+az)>0)!==front)continue;let m=(big+small)/2;
+   path(disk(m*co(t),m*si(t),.2,2.4),p,r,'#0f263a',edge,.6)}
+ }
+ for(let i=-14;i<=14;i++){
+  for(let l of [[[i*32,-550,-81],[i*32,550,-81]],[[-550,i*32,-81],[550,i*32,-81]]])path(l,0,0,null,'#203b50',.7)
+ }
+ path(disk(0,0,-80,142),0,0,'#0b1e2e');
+ c.setLineDash([5,6]);path([[-234,0,0],[234,0,0]],0,0,null,'#678699');c.setLineDash([]);
+ let f=P.frame,g=R.frame,p=P.p,r=R.p;
+ for(let x of [-128,108])for(let y of [-67,49])box(x,y,20,18,-6,49,f,g,'#486073','#304b62','#6d8799');
+ ring(153,134,f,g,false,'#d39249','#7d4a24','#ffd197');
+ ring(119,105,p,g,false,'#66859a','#30495a','#a3bdca');
+ for(let y of [-138,116])box(-8,y,16,22,-1,10,f,g,'#c3d8e1','#70899b','#e7f6fa');
+ for(let x of [-107,74])box(x,-7,33,14,-2,10,p,g,'#d2e5e8','#7b93a6','#d2e4ea');
+ box(-76,-56,152,112,2,11,p,r,'#148978','#075e5b','#78e6d4');
+ for(let x of [-65,65])for(let y of [-46,46])path(disk(x,y,2,3.6),p,r,'#123844','#b6ecdb',1.1);
+ box(-36,-26,72,52,8,6,p,r,'#195698','#123a60','#70a9ed');
+ for(let x=-27;x<=28;x+=9)for(let y of [-19,19])path(disk(x,y,8.4,2.2),p,r,'#f8d58a');
+ box(-11,-11,22,22,12,4,p,r,'#182d43','#0d2237','#88a8bd');
+ path(disk(23,3,8.4,3),p,r,'#8befaf');
+ path([[0,0,12],[0,0,91]],p,r,null,'#76f1d7',2);
+ path(disk(0,0,91,4),p,r,'#92f8e4');
+ ring(119,105,p,g,true,'#66859a','#324f65','#a3bdca');
+ ring(153,134,f,g,true,'#d39249','#88572f','#ffd197');
+ c.font='600 '+(W<440?11:13)+'px system-ui';
+ c.textAlign='left';c.fillStyle='#ffd197';c.fillText('Frame  '+angle(tracks[axis][idx].frame),14,H-13);
+ c.textAlign='right';c.fillStyle='#82ebd6';c.fillText('Platform  '+angle(tracks[axis][idx].p),W-14,H-13);
+ c.textAlign='left';c.fillStyle='#bed3e1';c.fillText(axis?'ROLL':'PITCH',14,23);
+}
+function graph(){
+ const [c,w,h]=canvas('plot'),a=tracks[axis],l=47,t=15,b=h-27,right=w-14;
+ let lo=Math.min(-.5,...a.map(d=>Math.min(d.frame,d.p))),hi=Math.max(.5,...a.map(d=>Math.max(d.frame,d.p)));
+ const step=[.25,.5,1,2,3,4,5,10,20,30,50].find(s=>(hi-lo)/s<=5)||100;
+ lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+ const X=i=>l+(right-l)*i/500,Y=z=>b-(z-lo)/(hi-lo)*(b-t);
+ c.fillStyle='#d9f1e9';c.fillRect(l,Y(.25),right-l,Y(-.25)-Y(.25));
+ function line(x,y,u,v,col,thick=1){c.strokeStyle=col;c.lineWidth=thick;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
+ c.font='12px system-ui';c.fillStyle='#526b7c';c.textAlign='right';
+ for(let z=lo;z<=hi;z+=step){line(l,Y(z),right,Y(z),z===0?'#94bdb5':'#dfebed');c.fillText(z+'°',l-7,Y(z)+4)}
+ c.textAlign='center';
+ for(let i=0;i<=500;i+=100)c.fillText(i/100+'s',X(i),h-6);
+ for(const [key,col] of [['p','#007d70'],['frame','#b46219']]){
+  c.beginPath();c.lineWidth=key==='p'?2.7:1.8;
+  c.setLineDash(key==='p'?[]:[6,5]);c.strokeStyle=col;
+  a.forEach((d,i)=>i?c.lineTo(X(i),Y(d[key])):c.moveTo(X(i),Y(d[key])));c.stroke();c.setLineDash([])
+ }
+ line(X(idx),t-3,X(idx),b,'#425d71',1);
+ c.beginPath();c.arc(X(idx),Y(a[idx].p),4.5,0,Math.PI*2);c.fillStyle='#007d70';c.fill();
+}
+function paint(){
+ $('time').value=idx;$('clock').textContent=(idx/100).toFixed(2)+' s';
+ $('phase').textContent=idx<35?'Level reference':idx<50?'Frame moving':'Frame held';
+ drawBench();graph();
+}
+function run(yes){
+ playing=yes;then=performance.now();elapsed=idx/100;
+ if(yes&&idx===500){idx=0;elapsed=0}
+ $('play').textContent=yes?'Pause':'Play';paint();
+}
+function tick(now){
+ if(playing){
+  elapsed+=Math.max(0,Math.min(.1,(now-then)/1000))*+$('speed').value;then=now;
+  idx=Math.min(500,Math.round(elapsed*100));if(idx===500)run(false);else paint()
+ }
+ requestAnimationFrame(tick);
+}
+function refresh(autoplay){
+ const vals=gains(),amp=[+$('pitch').value,+$('roll').value];
+ tracks=amp.map(a=>simulate(a,vals));
+ const active=tracks[axis],custom=vals.some((x,i)=>x!==presets[mode][i]);
+ $('about').textContent=explain[mode];$('tip').textContent=guide[mode];
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+ document.querySelectorAll('[data-axis]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.axis===axis));
+ ['kp','ki','kd','pitch','roll'].forEach((k,i)=>{
+  $('V'+k).textContent=(+$(k).value).toFixed([1,2,2,1,1][i])+(i>=3?'°':'');
+  const disabled=i<3&&!presets[mode][i];$(k).disabled=disabled;$('L'+k).classList.toggle('off',disabled)
+ });
+ const tags=['Peak tilt','Overshoot','Final angle','Settling'];
+ $('metrics').innerHTML=stats(active).map((v,i)=>'<div><small>'+tags[i]+'</small><b>'+v+'</b></div>').join('');
+ $('caption').textContent=(axis?'Roll':'Pitch')+' · '+amp[axis].toFixed(1)+'° frame tilt';
+ const list=Object.entries(presets);if(custom)list.push(['Custom',vals]);
+ $('compare').innerHTML=list.map(([m,g])=>'<tr class="'+(m===(custom?'Custom':mode)?'chosen':'')+'"><td>'+m+'</td>'+stats(simulate(amp[axis],g)).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+ $('warning').textContent=amp[axis]===0?'No tilt on this axis. Move its frame slider to compare modes.':active.some(d=>d.clip)?'The model reached its ±15° command limit.':'';
+ idx=autoplay?0:500;run(autoplay);
+}
+function choose(m,play=true){
+ mode=m;['kp','ki','kd'].forEach((id,i)=>$(id).value=presets[m][i]);refresh(play);
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>choose(b.dataset.mode));
+document.querySelectorAll('[data-axis]').forEach(b=>b.onclick=()=>{axis=+b.dataset.axis;refresh(true)});
+$('play').onclick=()=>run(!playing);
+$('replay').onclick=()=>{idx=0;run(true)};
+$('reset').onclick=()=>{axis=0;$('pitch').value=5;$('roll').value=0;$('speed').value='.5';choose('P',false)};
+$('time').oninput=()=>{idx=+$('time').value;run(false)};
+$('plot').onclick=e=>{idx=clamp(Math.round(500*(e.offsetX-47)/($('plot').clientWidth-61)),0,500);run(false)};
+$('export').onclick=()=>{
+ const header='mode,kp,ki,kd,axis,time_s,frame_deg,platform_deg,joint_deg,command_deg,clipped';
+ const out=[header];
+ tracks.forEach((a,k)=>a.forEach(d=>out.push([mode,...gains(),k?'roll':'pitch',d.t,d.frame,d.p,d.q,d.cmd,d.clip].join(','))));
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([out.join('\r\n')],{type:'text/csv'}));
+ link.download='V61_simulation_'+mode+'_'+Date.now()+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),15000)
+};
+window.addEventListener('resize',paint);
+choose('P',false);requestAnimationFrame(tick);
+</script></body></html>

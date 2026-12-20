@@ -1,0 +1,78 @@
+BENCH CAGE   /   A                                  Dimensions in mm
+Round-end enclosure above the R2-74 desktop cradle
+
+The left view shows Slim assembled. The right view separates the Roomy
+case and deck vertically to show how they fit. Both assembled heights
+are 361.5. The cage sits around the 114 mm foot of the existing cradle.
+All enclosure weight goes through the four posts to the desk. There is
+no attachment to the gimbal.
+
+Use on a flat table for unpowered display and fit checks. This is a tall
+gravity assembly. There are no locking joints or rated loads. Support
+the case whenever fitting it. Take it off first before moving the cage.
+Never lift the setup by the top. Keep the base away from desk edges and
+prevent cable pulls. Keep heavy items low. Do not use with thrust.
+
+CHOOSE ONE TOP PLATE
+Slim    for the case with 72.8 mm diameter rings  /  74.2 mm recess
+Roomy   for the case with 100 mm diameter rings   / 101.4 mm recess
+Only the deck changes. The ring sits 10 mm deep with 0.7 mm clearance
+per side. Refer to Existing/Start_Here.txt for the case and
+Existing/README.txt for the stand. Skip those prints if already made.
+
+TEST FIRST
+Print Test/SamplePost.stl and Test/SampleSocket.stl with the same
+orientation and settings as the main parts. Each narrow end should
+slide into the through hole by hand. Check for excess material on the
+first layer. The socket is 0.30 mm larger per side. If it binds or
+wobbles, adjust gap in CAD/cage.py and retest. Leave overall scale at
+100% so the original stand and case will still fit.
+
+PRINT   /   six new pieces
+1   Print/Base.stl           186 mm outside diameter, 115.7 mm opening
+4   Print/Post.stl           165.5 mm long, print on the broad flat face
+1   Print/Deck_Slim.stl OR Print/Deck_Roomy.stl     172 mm diameter
+
+Use supplied orientations. Base and deck sit flat, sockets up. Start with
+PLA, 0.20 mm layers, three walls, four top and bottom layers, 15 to 20%
+infill. Check slicer preview. Supports should be unnecessary. Allow bed
+space for the 186 mm circle plus any brim. Inspect for warp before use.
+
+ASSEMBLY
+1. Set the base ring on the desk and center the existing stand inside
+   it. The stand and cage each touch the desk. Confirm both sit flat.
+2. Set the unpowered gimbal on its original stand. Check the highest
+   item relative to the desk. The underside of the deck is at 155 mm.
+   If something comes close to this height, stop and check clearance.
+3. Insert the longer narrow end of each post into the base (18.5 mm).
+   Its wider shoulders should seat flat on the socket. The 15 mm end
+   goes up. The four top shoulders should all be level.
+4. Lower the top plate over the four short ends, raised rim facing up.
+   Check all four shoulders make contact. Check for rocking without the
+   electronics. Remove the plate if it rubs any wire or moving part.
+5. Try the empty enclosure first. Lower the matching round end into
+   the recess. Keep wires in the larger outer slots and route them
+   along a post, outside the moving area. The two small slots flanking
+   the rim can take a soft retaining strap up to 14 mm wide over the
+   top ring, clear of the USB connector. Keep all cables slack.
+6. Check the empty assembly for wobble and tipping. Secure loose panels
+   and components independently. If the enclosure cannot be retained
+   reliably, display it alongside the stand. A strap on the case does
+   not lock the plate to the posts.
+
+CAD AND CHECKS
+Open Slim_Bench.step or Roomy_Bench.step for the complete arrangement
+of cage, case and cradle. The BPS parts pictured for context remain in
+your own source archive. The two Cage STEP files contain just the six
+new pieces. CAD/cage.py generates those parts using CadQuery 2.7.
+Run in a copy to avoid replacing the exports. The Bench STEP files and
+render are separate snapshots and will not update automatically.
+
+Closed STL edges and solid STEP models checked. No modeled overlaps
+between the cage, earlier cradle and matching case. A mesh check with
+the three BPS parts used the original 66 mm pivot height, sampling
+25 combinations from -5 to +5 degrees on the two axes. The bare sleeve
+cleared the underside by 25 mm centered, minimum 23.6 mm sampled.
+This is a geometry check only. Horns, wiring, fasteners and installed
+servos were absent from the source meshes. No physical print, strength,
+stability or continuous motion test has been performed.

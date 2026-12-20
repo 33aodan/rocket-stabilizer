@@ -1,0 +1,72 @@
+ROUND-END DESK CASE   /   REV B                  All dimensions in mm
+
+The preview shows Slim at left, Roomy in the middle and the separate
+R2-74 bench display at right. Choose one enclosure. The existing gimbal
+and stand are shown for scale and are not included in this download.
+
+                      Slim                 Roomy
+Ring diameter         72.8                 100
+Inside W x D          61.4 x 31.4          78 x 48
+Inside length         186                  186
+Assembled height      201                  201
+USB opening           51.4 x 25.4          68 x 42
+
+WHAT FITS
+The 60 x 30 board measurement leaves just 1.4 mm total extra in each
+direction in Slim. Include the tape, underside, plug, power module and
+highest wire loop. The full board length is unconfirmed. Measure the
+complete assembly from the USB end to the bottom of the battery before
+printing. Allow room for plugs. The lower opening is for inspection and
+access. Its position is estimated from the photo.
+
+If a tube has an actual 74 mm inner diameter, a bare Slim ring leaves
+(74 - 72.8) / 2 = 0.6 mm per side in CAD. The tube's outer diameter
+cannot establish that clearance. Any cable or plug outside the profile
+can prevent insertion. Roomy is intended for the desk with loose wires.
+The rings sit on the case by gravity. These are upright bench mockups.
+They do not lock together, carry the gimbal, or hold a load in flight.
+
+CHECK BEFORE PRINTING
+1. Print Fit.stl in the size you are considering. With power disconnected,
+   set it under the board at several positions. Hold a straightedge over
+   the tips as a pretend lid. Do not push wires or plugs down. This checks
+   a cross section only. Side cutouts provide local relief, so check the
+   whole assembly separately. Use Roomy if the wire bundle crowds Slim.
+2. For a diameter check, print one Ring.stl. Check its outside diameter
+   against your actual tube opening without forcing it. Keep hold of the
+   ring and check at the mouth only. This ring can be reused in the case.
+
+PRINT ONE MATCHING SET
+   1 x Back.stl     1 x Cover.stl     2 x Ring.stl
+Use the supplied orientations, 100% scale, and the flat faces on the bed.
+Suggested starting settings for PLA with a 0.4 mm nozzle are 0.20 mm
+layers, three walls and 15-20% infill. Check the sliced preview. The
+parts are designed to print without supports. A brim may help long panels.
+The ring's four raised tabs should point up during printing.
+
+ASSEMBLY
+1. Place the back open side up. On Roomy the closest pair of strap slots
+   to an end is at the battery end. Place the ESP32 near the opposite end
+   so its USB lead can pass out through the ring. Use thin removable pads
+   behind the board and retain the battery separately. Roomy also has
+   slots for thin soft straps. The end openings cannot retain loose parts.
+2. With the access window toward the battery, set the cover on the back.
+   The barrel jack aligns with the extra cutout at the lower right. Check
+   the fit before fastening electronics. Feed leads through the side gaps
+   for bench use, keeping them out of the seam.
+3. Slide a ring onto each end with tabs facing inward. The narrow end
+   faces of the case should touch the inner faces of the rings. Stand it
+   on the battery end with cables slack. Support both ends if moving it.
+   Lift off the upper ring and separate the panels for service.
+
+CAD
+Each STEP file contains four solids for NX. The source uses CadQuery 2.7.
+Edit L in case.py for another inside length. The side opening heights
+stay referenced to the battery end. Rebuild in a copy of this folder
+since the script replaces the STEP and STL files. Use the STEP assembly
+to check plug locations before printing.
+
+Checked digitally for closed STL meshes, four valid STEP solids per size,
+zero volume overlap and nominal ring envelopes. Test blocks 60 x 30 x 185
+and 76 x 46 x 185 cleared Slim and Roomy, respectively. No physical prints
+or actual connector clearance tests have been made.
