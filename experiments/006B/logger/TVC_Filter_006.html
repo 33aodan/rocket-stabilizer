@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Experiment 006 · Filter comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f5;color:#152d3d;font:15px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:26px 24px}header,.bar,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.tag,small{font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.09em;text-transform:uppercase;color:#486374}header .tag{display:flex;align-items:center;gap:12px}h1{font-size:clamp(26px,4vw,37px);letter-spacing:-.04em;margin:3px 0 10px}p{margin:0 0 12px}section{background:white;border:1px solid #d7e1e6;border-radius:14px;padding:19px 23px;margin:14px 0}button{font:600 14px system-ui;cursor:pointer;background:#123448;color:white;border-radius:8px;padding:12px 18px;border:none}button:hover:enabled{filter:brightness(1.15)}button:disabled{background:#e7edef;color:#677c87;cursor:default}#record:enabled{background:#00796c}#save:enabled{background:#1547a0}#state{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}#state:before{content:'';display:inline-block;border-radius:50%;height:9px;width:9px;background:#93a3ac}#state.live:before{background:#008675}#state.rec:before{background:#df4f28}#status{margin:0;color:#425e71;font-size:14px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:10px}.metrics b{display:block;font:600 clamp(19px,3.4vw,31px) ui-monospace,Consolas,monospace;letter-spacing:-.05em}.p{color:#1761bd}.r{color:#af480e}canvas{display:block;width:100%;height:210px}progress{appearance:none;display:block;width:100%;height:6px;margin:15px 0;background:#edf2f4;border:0}progress::-webkit-progress-bar{background:#edf2f4}progress::-webkit-progress-value{background:#008675}.actions{justify-content:flex-start}#count{font:600 14px ui-monospace,monospace}#report{font-size:14px;margin-top:12px}#line{overflow-wrap:anywhere;display:block;color:#536b7a;font:13px/1.6 ui-monospace,monospace;margin:8px 0 0}details,footer{font-size:14px;color:#496172}summary{cursor:pointer;font-weight:600}details p{margin:8px 0}footer{margin:17px 0}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right}th:first-child,td:first-child{text-align:left}td,th{border-bottom:1px solid #e1e9ec;padding:6px}#note{font-size:14px;color:#385660}#note:empty{display:none}#note:not(:empty){margin-top:12px}
+.caption{font-size:13px;color:#526879;margin:8px 0}.caption span:first-child{font-weight:600}
+#report details{margin-top:14px}#report p{margin:12px 0 5px;color:#495f70}
+@media(max-width:590px){main{padding:18px 12px}section{padding:16px}.metrics{grid-template-columns:1fr 1fr}canvas{height:165px}button{padding:10px 13px}th,td{font-size:12px;padding:4px}}
+select{background:#fff;border:1px solid #a6bac4;border-radius:8px;color:#123448;font:600 15px system-ui;padding:11px;max-width:100%}
+#steps{border-left:4px solid #008675;padding:10px 14px;margin:14px 0;background:#f0f9f7}
+#steps h2{margin:0;font-size:20px;letter-spacing:-.02em}
+#steps p{margin:4px 0}
+#info{margin-top:12px;font-size:14px;color:#415c69}
+#result{font-weight:600;margin-top:12px}
+#undo,#startover{background:#e4edf0;color:#15425b}
+#undo:disabled,#startover:disabled{opacity:.55}
+small{letter-spacing:.04em}
+.hint{font-size:14px;color:#415c69}
+#sketch{display:block;width:100%;height:240px;background:#f2f6f8;border:1px solid #c4d5dc;color:#153448;font:13px/1.5 Consolas,monospace;margin-top:10px;white-space:pre}
+#cue{font-size:clamp(21px,3vw,29px);line-height:1.25;margin:0 0 4px}
+#ticker{font:600 30px Consolas,monospace}
+#setup{margin-top:12px}#setup[open]{background:white;padding:15px;border-radius:8px}
+#legend{display:flex;gap:16px;flex-wrap:wrap;font-weight:600;font-size:14px}
+#legend span:before{content:"";display:inline-block;vertical-align:middle;width:15px;height:3px;background:currentColor;margin-right:5px}
+#status{max-width:570px}#instr{margin:0}#box{background:#f1f9f8;border-left:4px solid #008675;padding:12px 15px;margin:0 0 12px}#record{min-width:130px}
+#record.running{background:#993615}
+#axis{font-size:13px;padding:6px 10px}
+#chart{height:180px} #msg{margin-top:10px;margin-bottom:0}
+#stats td{font-family:Consolas,monospace}
+@media(max-width:560px){#legend{gap:7px}#ticker{font-size:22px}#stats td,#stats th{padding:4px 2px}}
+</style>
+<main>
+<header><div class="tag"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#123448"/><path d="M4 19h7l4-10 5 19 4-12 3 3h5" fill="none" stroke="#79ede1" stroke-width="2.4"/></svg>TVC &nbsp; / &nbsp; EXPERIMENT 006</div><span id="state">Offline</span></header>
+
+<h1>Compare four complementary filters</h1>
+<p>Keep the battery and servos disconnected. Use only the ESP32 and IMU in the removable case, with the USB cable slack. Start upright on a steady desk.</p>
+<details id="setup"><summary>First time here? Copy the Arduino sketch</summary>
+<p>Make a new sketch in Arduino IDE, paste this code and upload it to the ESP32-S3. Keep your previous sketch for the wedge test. Uses Wire and MPU6050 by Electronic Cats, with SDA 8 and SCL 9.</p>
+<button id="copy">Copy Arduino code</button>
+<textarea id="sketch" readonly spellcheck="false">#include &lt;Wire.h&gt;
+#include &lt;MPU6050.h&gt;
+
+const uint8_t ADDR = 0x68;
+MPU6050 imu(ADDR);
+uint32_t lastUs = 0, seq = 0;
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+  Wire.begin(8, 9, 100000);
+  while (!imu.testConnection()) {
+    Serial.println(&quot;IMU missing&quot;);
+    delay(1000);
+  }
+  imu.initialize();
+  delay(150);
+}
+
+void loop() {
+  uint32_t now = micros();
+  if (now - lastUs &lt; 10000U) {
+    delay(1);
+    return;
+  }
+  lastUs = now;
+
+  int16_t v[7];
+  Wire.beginTransmission(ADDR);
+  Wire.write((uint8_t)0x3B);
+  if (Wire.endTransmission(false) != 0 ||
+      Wire.requestFrom(ADDR, (size_t)14, true) != 14) {
+    Serial.println(&quot;IMU read error&quot;);
+    return;
+  }
+
+  for (int i = 0; i &lt; 7; i++) {
+    int hi = Wire.read();
+    int lo = Wire.read();
+    v[i] = (int16_t)((hi &lt;&lt; 8) | lo);
+  }
+
+  Serial.printf(&quot;F6,%lu,%lu,%d,%d,%d,%d,%d,%d\n&quot;,
+    (unsigned long)seq++, (unsigned long)now,
+    v[0], v[1], v[2], v[4], v[5], v[6]);
+}
+</textarea>
+</details>
+<section><div class="bar"><div><small>01 &nbsp; ESP32-S3 &nbsp; / &nbsp; 115200 baud</small>
+<p id="status" role="status">Close Serial Monitor and the other loggers, then select the ESP32 port.</p></div>
+<button id="link">Connect ESP32</button></div></section>
+<section>
+<div id="box"><div class="bar"><h2 id="cue" aria-live="polite">Start with the case upright</h2><span id="ticker">65 s</span></div><p id="instr">Keep still for about 40 seconds. Then follow the tilt, hold and return prompts. No wedge needed.</p></div>
+<progress id="progress" max="65" value="0"></progress>
+<div class="actions"><button id="record" disabled>Start test</button><button id="save" disabled>Download CSV</button><small id="count">0 readings</small></div>
+<p id="msg" class="hint" role="status">All four filters will use the same measurements and the same zero.</p>
+</section>
+<section>
+<div class="bar"><div id="legend"><span style="color:#0066af">α 0.90</span><span style="color:#b54100">α 0.95</span><span style="color:#007560">α 0.98</span><span style="color:#7743b7">α 0.99</span></div>
+<select id="axis" aria-label="Display"><option value="0">Pitch (°)</option><option value="1">Roll (°)</option></select></div>
+<canvas id="chart" role="img" aria-label="Four estimates against elapsed time since the stationary test began"></canvas>
+<p class="hint">The chart starts after zeroing and settling. Overlapping curves mean the filters agree. Shading marks the tilt, hold and return.</p>
+<div id="stats"></div></section>
+<details><summary>How the test works</summary>
+<p>One packet carries a sequence number, device timestamp and six raw sensor channels. The computer calibrates the upright orientation and gyro bias using 500 samples, then gives all filters 5 seconds to settle. All four update on every sample, typically about 100 Hz. The first 30 seconds of the chart measure stationary spread. Only move during the guided part.</p>
+<p>For both axes, prediction = previous angle + corrected gyro rate × elapsed seconds. The estimate is α × prediction + (1 − α) × accelerometer angle. During readings outside 0.7–1.3 g, every estimate uses only its gyro prediction. Fixed α = 0.98 matches the regular sketch at a 10 ms interval.</p>
+<p>SD is sample standard deviation over the stationary section. Return shift is the mean of the final five seconds minus the stationary mean. Both include any real movement. A hand tilt can show disagreement, but measuring absolute accuracy or lag requires an independent reference. The graph can hide detail when curves overlap. The CSV retains every sample.</p>
+<p>The CSV includes the raw counts for calibration, then the common inputs and the estimates. Recording time starts with the first calibration sample. Phase labels follow the guide, so the exact motion can start slightly later. Keep this window in front. Restart after a connection error or missed prompt.</p>
+</details>
+<footer>Local processing · No servo commands · Download one CSV before leaving this page.</footer></main>
+<script>
+'use strict';
+const $=s=>document.getElementById(s);
+const alpha=[.90,.95,.98,.99],colors=['#0066af','#b54100','#007560','#7743b7'];
+const labels=['zero','settle','still','tilt','hold','return','rest'];
+const cues=[
+ ['Keep still for calibration','Leave the upright case on the desk. Measuring the startup pose and gyro bias.'],
+ ['Stay still','Let all four filters settle before measurement.'],
+ ['Do not touch the case','Recording stationary noise. Wait for the tilt prompt.'],
+ ['Slowly tilt the case to your right','Support the lower ring and lean the top slightly, about 5–10°. No need for an exact angle.'],
+ ['Hold that angle','Keep the case at the same slight tilt.'],
+ ['Slowly return upright','Set the bottom ring flat on the original spot.'],
+ ['Leave the case still','Release it and let the readings settle.']
+];
+let port,reader,pump,closing=false,last=-Infinity,run=false,unsaved=false,complete=false;
+let rows=[],startUTC='',cal,seq,stamp,clock=0,zeroTime=0,phase=0,remaining=0,filt,live=false;
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+function sd(a){const m=avg(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))}
+function status(s,c=''){$('state').textContent=s;$('state').className=c}
+function controls(){
+ $('record').disabled=!run&&(!port||closing||!live||performance.now()-last>1000);
+ $('record').textContent=run?'Stop early':rows.length?'Start again':'Start test';
+ $('record').className=run?'running':'';
+ $('save').disabled=run||!rows.length;
+}
+function calibrate(){
+ const raw=rows.map(z=>z.raw.map((x,i)=>x/(i<3?16384:131)));
+ const means=raw[0].map((_,i)=>avg(raw.map(x=>x[i])));
+ const [x,y,z,bx,by,bz]=means,L=Math.hypot(x,y,z),yz=Math.hypot(y,z);
+ const varSum=i=>avg(raw.map(v=>(v[i]-means[i])**2));
+ if(L<.8||L>1.2||yz<.25||Math.hypot(bx,by,bz)>5||varSum(0)+varSum(1)+varSum(2)>.0025||varSum(3)+varSum(4)+varSum(5)>2.25)return null;
+ return {sp:-x/L,cp:yz/L,sr:y/yz,cr:z/yz,bx,by,bz};
+}
+function update(raw,dt){
+ const {sp,cp,sr,cr,bx,by,bz}=cal;
+ const [ax,ay,az,gx,gy,gz]=raw.map((v,i)=>v/(i<3?16384:131));
+ const x=cp*ax+sp*(sr*ay+cr*az),y=cr*ay-sr*az,z=-sp*ax+cp*(sr*ay+cr*az);
+ const ap=Math.atan2(-x,Math.hypot(y,z))*180/Math.PI,ar=Math.atan2(y,z)*180/Math.PI;
+ const gp=cr*(gy-by)-sr*(gz-bz),gr=cp*(gx-bx)+sp*(sr*(gy-by)+cr*(gz-bz));
+ const g=Math.hypot(ax,ay,az),use=g>=.7&&g<=1.3;
+ for(let j=0;j<4;j++){
+  const a=use?alpha[j]:1;
+  filt[j][0]=a*(filt[j][0]+gp*dt)+(1-a)*ap;
+  filt[j][1]=a*(filt[j][1]+gr*dt)+(1-a)*ar;
+ }
+ return [g,use?1:0,ap,ar,gp,gr,...filt.flat()];
+}
+function report(){
+ const still=rows.filter(z=>z.phase===2),end=rows.filter(z=>z.s>=50);
+ if(still.length<2||end.length<2)return;
+ let html='<table><tr><th>α</th><th>Pitch SD</th><th>Roll SD</th><th>Pitch shift</th><th>Roll shift</th></tr>';
+ alpha.forEach((a,j)=>{
+ const base=[0,1].map(k=>still.map(z=>z.out[6+j*2+k]));
+ const shift=[0,1].map(k=>avg(end.map(z=>z.out[6+j*2+k]))-avg(base[k]));
+ html+='<tr><th style="color:'+colors[j]+'">'+a.toFixed(2)+'</th>'+[sd(base[0]),sd(base[1]),...shift].map(x=>'<td>'+x.toFixed(4)+'°</td>').join('')+'</tr>';
+ });
+ const peak=Math.max(...rows.filter(z=>z.phase===4).map(z=>Math.hypot(z.out[10],z.out[11])));
+ const jumps=rows.filter(z=>z.phase>=1&&z.dt>15000).length;
+ const rejected=rows.filter(z=>z.phase>=1&&!z.out[1]).length;
+ $('stats').innerHTML=html+'</table><p class="hint">SD measures variation during the 30 s still period. Shift compares the final 5 s with the still period. '+still.length+' stationary samples · '+jumps+' intervals over 15 ms · '+rejected+' gyro-only updates.</p>';
+ const alerts=[];
+ if(peak<2)alerts.push('Little motion detected in the hold.');
+ if(still.some(z=>Math.hypot(z.out[10],z.out[11])>1))alerts.push('Movement detected during the stationary test.');
+ if(document.hidden)alerts.push('Check that the motion matched the prompts.');
+ $('msg').textContent=alerts.length?alerts.join(' ')+' Save this run, then repeat.':'Complete. Save one CSV for both parts of the test.';
+}
+function paint(){
+ if(run){
+  const [title,hint]=cues[phase];$('cue').textContent=title;$('instr').textContent=hint;
+  $('ticker').textContent=Math.ceil(remaining)+' s';
+  $('progress').value=cal?5+(clock-zeroTime)/1e6:rows.length/100;
+ }
+ $('count').textContent=rows.length.toLocaleString('en-US')+' readings';
+ const el=$('chart'),w=el.clientWidth,h=el.clientHeight,dpr=window.devicePixelRatio||1;
+ el.width=w*dpr;el.height=h*dpr;
+ const c=el.getContext('2d');c.scale(dpr,dpr);
+ const k=Number($('axis').value),a=rows.filter(z=>z.phase>=2);
+ let m=.1;for(const z of a)for(let j=0;j<4;j++)m=Math.max(m,Math.abs(z.out[6+2*j+k]));
+ const lim=m>.5?Math.ceil(m):Math.ceil(m*10)/10;
+ const x=t=>53+(w-74)*t/55,y=v=>12+(h-40)*(1-v/lim)/2;
+ c.fillStyle='#edf3f8';c.fillRect(x(30),12,x(45)-x(30),h-40);
+ c.font='11px monospace';c.fillStyle='#4b6472';c.textAlign='right';
+ for(const v of [-lim,-lim/2,0,lim/2,lim]){
+  c.strokeStyle=v?'#dae4e9':'#8fa7b3';c.beginPath();c.moveTo(x(0),y(v));c.lineTo(x(55),y(v));c.stroke();c.fillText(v.toFixed(lim>1?1:2)+'°',47,y(v)+4);
+ }
+ c.textAlign='center';
+ for(let i=0;i<=55;i+=w<520?10:5)c.fillText(i+'s',x(i),h-7);
+ for(let j=0;j<4;j++){
+  c.strokeStyle=colors[j];c.lineWidth=1.3;c.beginPath();
+  a.forEach((z,i)=>{const v=z.out[6+j*2+k];if(i)c.lineTo(x(z.s),y(v));else c.moveTo(x(z.s),y(v))});
+  c.stroke();
+ }
+}
+function finish(reason){
+ if(!run)return;run=false;complete=!reason;unsaved=rows.length>0;
+ $('cue').textContent=reason?'Test interrupted':'Test complete';
+ $('instr').textContent=reason||'Download the CSV before closing this tab.';
+ $('ticker').textContent=reason?'—':'Done';
+ if(complete){$('progress').value=65;report()}
+ else $('msg').textContent=rows.length?'Partial data available. Start again for a full comparison.':'Check the serial connection and try again.';
+ status(port?'Connected':'Offline',port?'live':'');controls();paint();
+}
+function line(text){
+ const s=text.trim();if(!s)return;
+ const parts=s.split(','),v=parts.slice(1).map(Number);
+ if(parts[0]!=='F6'||v.length!==8||!parts.slice(1).every(a=>/^-?\d+$/.test(a))||v.slice(0,2).some(x=>x<0||x>4294967295)||v.slice(2).some(x=>x< -32768||x>32767)){
+  live=false;
+  $('status').textContent=s.startsWith('IMU')?s+' · Check the sensor connections.':'Waiting for F6 data. Upload the Experiment 006 sketch.';
+  finish('Unexpected message or restart. Check the board and reconnect.');controls();return;
+ }
+ if(run&&performance.now()-last>1100){finish('Serial stream paused.');}
+ last=performance.now();
+ if(!live){live=true;$('status').textContent='Receiving sensor readings. Leave this tab visible.';controls()}
+ if(!run)return;
+ const [n,us,...raw]=v;
+ const dt=rows.length?(us-stamp)>>>0:0;
+ if(rows.length&&(n!==((seq+1)>>>0)||dt<1000||dt>50000)){finish('Missed sample, restart or timing gap over 50 ms. Repeat the test.');return}
+ stamp=us;seq=n;clock+=dt;
+ if(!cal){
+  rows.push({n,us,dt,raw,t:clock/1e6,phase:0,out:Array(14).fill('')});
+  remaining=(500-rows.length)/100;
+  if(rows.length===500){
+   cal=calibrate();
+   if(!cal){finish('Zero rejected. Keep the case upright and still for the first five seconds.');return}
+   zeroTime=clock;phase=1;remaining=5;filt=alpha.map(()=>[0,0]);
+  }
+  return;
+ }
+ const t=(clock-zeroTime)/1e6;
+ if(t>=60){finish();return}
+ const end=[0,5,35,40,45,50,60];
+ phase=end.findIndex(e=>t<e);remaining=end[phase]-t;
+ rows.push({n,us,dt,raw,t:clock/1e6,s:t-5,phase,out:update(raw,dt/1e6)});
+}
+async function receive(){
+ const decoder=new TextDecoder();let buf='';
+ try{while(true){
+  const {value,done}=await reader.read();if(done)break;
+  buf+=decoder.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop().slice(-2048);lines.forEach(line)
+ }}catch(e){}finally{
+  reader.releaseLock();reader=null;
+  if(!closing)await release('Connection lost. Check USB and reconnect.');
+ }
+}
+async function release(msg){
+ closing=true;$('link').disabled=true;finish('Disconnected.');last=-Infinity;live=false;
+ try{await port.close()}catch(e){}
+ port=null;closing=false;$('link').disabled=false;$('link').textContent='Connect ESP32';$('status').textContent=msg;
+ status('Offline');controls()
+}
+$('link').onclick=async()=>{
+ if(port&&run&&!confirm('End this run early?'))return;
+ $('link').disabled=true;
+ if(port){closing=true;try{await reader.cancel()}catch(e){}await pump;await release('Port released. You can reopen Arduino Serial Monitor.');return}
+ try{
+  port=await navigator.serial.requestPort();await port.open({baudRate:115200});
+  reader=port.readable.getReader();status('Connected','live');$('link').textContent='Disconnect';$('link').disabled=false;
+  $('status').textContent='Waiting for F6 data…';pump=receive()
+ }catch(e){await release(e.name==='NotFoundError'?'No port selected.':'Cannot open port. Close Serial Monitor or other loggers and try again.')}
+};
+$('record').onclick=()=>{
+ if(run){finish('Ended early.');return}
+ if(unsaved&&!confirm('Discard this recording without downloading?'))return;
+ if(!port||!live||performance.now()-last>1000)return;
+ startUTC=new Date().toISOString();rows=[];run=true;unsaved=false;complete=false;cal=null;clock=0;phase=0;remaining=5;
+ $('stats').innerHTML='';$('msg').textContent='Follow the prompt above. Do not switch tabs.';$('setup').open=false;status('Recording','rec');controls();paint()
+};
+$('save').onclick=()=>{
+ const header='sample,device_us,dt_us,elapsed_s,phase,ax_raw,ay_raw,az_raw,gx_raw,gy_raw,gz_raw,accel_g,gravity_used,acc_pitch_deg,acc_roll_deg,gyro_pitch_dps,gyro_roll_dps,pitch_090,roll_090,pitch_095,roll_095,pitch_098,roll_098,pitch_099,roll_099';
+ const data=[header,...rows.map(z=>[z.n,z.us,z.dt,z.t.toFixed(6),labels[z.phase],...z.raw,...z.out.map((v,i)=>v===''||i===1?v:v.toFixed(7))].join(','))].join('\r\n')+'\r\n';
+ const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='TVC_006_'+startUTC.replace(/[:.]/g,'-')+(complete?'':'_partial')+'.csv';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);unsaved=false;
+};
+$('copy').onclick=async()=>{
+ const box=$('sketch');box.focus();box.select();
+ try{await navigator.clipboard.writeText(box.value);$('copy').textContent='Copied'}catch{box.select();$('copy').textContent='Selected · press Ctrl+C'}
+};
+setInterval(()=>{
+ if(live&&performance.now()-last>1100){live=false;$('status').textContent='Data paused. Check USB.';finish('Serial data stopped.')}
+ controls();if(run)paint()
+},150);
+$('axis').onchange=paint;
+window.addEventListener('resize',paint);
+window.addEventListener('beforeunload',e=>{if(unsaved||run){e.preventDefault();e.returnValue=''}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)finish('The test tab was hidden. Repeat with prompts visible.')});
+if(!navigator.serial){$('status').textContent='Open the downloaded file in desktop Chrome or Edge.';$('link').disabled=true}
+paint();controls();
+</script>
+</html>

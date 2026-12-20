@@ -1,0 +1,16 @@
+first,second,separation_deg
+Baseline,Reseat 1,0.2048
+Baseline,Reseat 2,0.25022645
+Baseline,Reseat 3,0.04522168
+Baseline,Reseat 4,0.0902594
+Baseline,Reseat 5,0.04792661
+Reseat 1,Reseat 2,0.05747347
+Reseat 1,Reseat 3,0.25000392
+Reseat 1,Reseat 4,0.29208798
+Reseat 1,Reseat 5,0.16690116
+Reseat 2,Reseat 3,0.29515046
+Reseat 2,Reseat 4,0.33971263
+Reseat 2,Reseat 5,0.21721619
+Reseat 3,Reseat 4,0.04838016
+Reseat 3,Reseat 5,0.08879211
+Reseat 4,Reseat 5,0.12600395

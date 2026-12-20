@@ -1,0 +1,2 @@
+n,first_elapsed_s,last_elapsed_s,interval_min_ms,interval_max_ms,mean_rate_hz,filtered,accel_mean_g,accel_min_g,accel_min_time_s,accel_max_g
+3000,0.0582,599.8305,196.1,203.8,5.000231,3000,0.99692,0.9,509.8346,1.01

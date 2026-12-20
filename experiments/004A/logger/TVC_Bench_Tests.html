@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>TVC · Tilt and mounting tests</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f5;color:#152d3d;font:15px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:26px 24px}header,.bar,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.tag,small{font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.09em;text-transform:uppercase;color:#486374}header .tag{display:flex;align-items:center;gap:12px}h1{font-size:clamp(26px,4vw,37px);letter-spacing:-.04em;margin:3px 0 10px}p{margin:0 0 12px}section{background:white;border:1px solid #d7e1e6;border-radius:14px;padding:19px 23px;margin:14px 0}button{font:600 14px system-ui;cursor:pointer;background:#123448;color:white;border-radius:8px;padding:12px 18px;border:none}button:hover:enabled{filter:brightness(1.15)}button:disabled{background:#e7edef;color:#677c87;cursor:default}#record:enabled{background:#00796c}#save:enabled{background:#1547a0}#state{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}#state:before{content:'';display:inline-block;border-radius:50%;height:9px;width:9px;background:#93a3ac}#state.live:before{background:#008675}#state.rec:before{background:#df4f28}#status{margin:0;color:#425e71;font-size:14px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:10px}.metrics b{display:block;font:600 clamp(19px,3.4vw,31px) ui-monospace,Consolas,monospace;letter-spacing:-.05em}.p{color:#1761bd}.r{color:#af480e}canvas{display:block;width:100%;height:210px}progress{appearance:none;display:block;width:100%;height:6px;margin:15px 0;background:#edf2f4;border:0}progress::-webkit-progress-bar{background:#edf2f4}progress::-webkit-progress-value{background:#008675}.actions{justify-content:flex-start}#count{font:600 14px ui-monospace,monospace}#report{font-size:14px;margin-top:12px}#line{overflow-wrap:anywhere;display:block;color:#536b7a;font:13px/1.6 ui-monospace,monospace;margin:8px 0 0}details,footer{font-size:14px;color:#496172}summary{cursor:pointer;font-weight:600}details p{margin:8px 0}footer{margin:17px 0}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right}th:first-child,td:first-child{text-align:left}td,th{border-bottom:1px solid #e1e9ec;padding:6px}#note{font-size:14px;color:#385660}#note:empty{display:none}#note:not(:empty){margin-top:12px}
+.caption{font-size:13px;color:#526879;margin:8px 0}.caption span:first-child{font-weight:600}
+#report details{margin-top:14px}#report p{margin:12px 0 5px;color:#495f70}
+@media(max-width:590px){main{padding:18px 12px}section{padding:16px}.metrics{grid-template-columns:1fr 1fr}canvas{height:165px}button{padding:10px 13px}th,td{font-size:12px;padding:4px}}
+select{background:#fff;border:1px solid #a6bac4;border-radius:8px;color:#123448;font:600 15px system-ui;padding:11px;max-width:100%}
+#steps{border-left:4px solid #008675;padding:10px 14px;margin:14px 0;background:#f0f9f7}
+#steps h2{margin:0;font-size:20px;letter-spacing:-.02em}
+#steps p{margin:4px 0}
+#info{margin-top:12px;font-size:14px;color:#415c69}
+#result{font-weight:600;margin-top:12px}
+#undo,#startover{background:#e4edf0;color:#15425b}
+#undo:disabled,#startover:disabled{opacity:.55}
+small{letter-spacing:.04em}
+</style>
+<main>
+<header><div class="tag"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#123448"/><path d="M4 19h7l4-10 5 19 4-12 3 3h5" fill="none" stroke="#79ede1" stroke-width="2.4"/></svg>TVC &nbsp; / &nbsp; BENCH TESTS</div><span id="state">Offline</span></header>
+<h1>Bench measurements</h1>
+<div class="bar"><select id="test" aria-label="Test selection"><option value="004A">004A · Case seating repeatability</option><option value="003">003 · 5° wedge check</option></select><small>USB only · 6 holds × 10 s</small></div>
+<p id="info"></p>
+<section>
+<div class="bar"><div><small>01 &nbsp; ESP32-S3 &nbsp; / &nbsp; 115200 baud</small><p id="status" role="status">Close Arduino Serial Monitor and Serial Plotter before connecting.</p></div><button id="link">Connect ESP32</button></div>
+<code id="line">Waiting for serial data…</code>
+</section>
+<section>
+<div class="metrics"><div><small class="p">● Pitch</small><b class="p" id="p">—</b></div><div><small class="r">● Roll</small><b class="r" id="r">—</b></div><div><small>Acceleration</small><b id="g">—</b></div><div><small>Step</small><b id="time">1 / 6</b></div></div>
+
+<div id="steps"><h2 id="heading"></h2><p id="instruction"></p></div>
+<progress id="progress" value="0" max="10"></progress>
+<p role="status" id="note">Wait for live angles and let the case settle before each recording.</p>
+<div class="actions"><button id="record" disabled>Record 10 s</button><button id="undo" disabled>Redo last</button><button id="save" disabled>Download CSV</button><button id="startover" disabled>New test</button></div>
+<div id="report"></div><div id="result"></div>
+</section>
+<details><summary>How to interpret these numbers</summary>
+<p>Each hold averages roughly 50 reports from the ESP32. The CSV preserves individual reports, their times and the step labels. The timer starts when you click Record. Any interrupted hold is discarded. If the board resets, start a new test to keep all measurements on the same zero.</p>
+<p>004A measures how closely the case returns to its original orientation. Changes include sensor noise, mount play and cable pull. This IMU cannot measure the inner gimbal's angle from its position on the case.</p>
+<p>003 compares each average orientation with the first flat reading, using the angle between the corresponding gravity directions. The printed angle is nominal. The sign of pitch or roll depends on the way you mounted the IMU. Keep the case facing the same way throughout.</p>
+</details>
+<footer>Desktop Chrome or Edge · Read-only serial connection · Download the CSV before closing the tab. No data is sent over the network.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let port,reader,pump,closing=false,running=false,last=-Infinity,start=0,stamp='',unsaved=false,holds=[],rows=[],fault=false;
+const names=['Baseline','Reseat 1','Reseat 2','Reseat 3','Reseat 4','Reseat 5'];
+const poses=['Flat before','Arrow left','Arrow right','Arrow away','Arrow toward you','Flat after'];
+const wedge=()=>$('test').value==='003';
+const labels=()=>wedge()?poses:names;
+const avg=(a,key)=>a.reduce((s,v)=>s+v[key],0)/a.length;
+const re=/^(?:Pitch|P)\s+(-?[\d.]+)\s+deg\s*\|\s*(?:Roll|R)\s+(-?[\d.]+)\s+deg\s*\|\s*([\d.]+)\s+g\s*\|\s*(filtered|gyro only)\s*\|\s*P\s+(\d+)\s+R\s+(\d+)\s+us$/i;
+function state(msg,cls=''){$('state').textContent=msg;$('state').className=cls}
+
+function controls(){
+ const n=holds.length;
+ $('test').disabled=!!(n||fault||running);
+ $('record').disabled=!running&&(fault||n>=6||!port||closing||performance.now()-last>1200);
+ $('record').textContent=running?'Cancel hold':'Record 10 s';
+ $('undo').disabled=running||!n||fault;
+ $('save').disabled=running||!n;
+ $('startover').disabled=running||(!n&&!fault);
+}
+function separation(h,b){
+ const d=Math.PI/180, p=h.p*d, q=b.p*d;
+ const dot=Math.sin(p)*Math.sin(q)+Math.cos(p)*Math.cos(q)*Math.cos((h.r-b.r)*d);
+ return Math.acos(Math.max(-1,Math.min(1,dot)))/d;
+}
+function render(){
+ const n=holds.length,done=n>=6;
+ $('info').textContent='With power off, unplug both servos and the battery. Use only the electronics case on a flat desk with a slack USB cable. '+(wedge()?'Start on the bare desk. Rotate the wedge under the case while the front of the case always faces you.':'Mark the case footprint and facing direction on the desk with tape. Keep the marks outside the footprint. Use no wedge.');
+ $('heading').textContent=fault?'Connection interrupted':done?'Six holds complete':labels()[n];
+ $('time').textContent=Math.min(n+1,6)+' / 6';
+ $('instruction').textContent=fault?'Save any partial data, reconnect if needed and choose New test.':done?'Download your CSV before changing tests.':!n?'Place the case upright. Allow calibration to finish and wait five seconds after readings settle.':!wedge()?'Support the bottom ring, lift the case just clear of the desk and return it to the same marks. Release it and wait five seconds. Keep USB connected.':n===5?'Remove the wedge. Put the case back on the bare desk and wait five seconds.':'Point the wedge arrow as shown above. Seat the lower ring against both stops. Keep the front facing you, release the case and wait five seconds.';
+ let html='<table><tr><th>Hold</th><th>Pitch</th><th>Roll</th><th>From start</th></tr>';
+ holds.forEach(h=>html+='<tr><td>'+h.name+'</td><td>'+h.p.toFixed(3)+'°</td><td>'+h.r.toFixed(3)+'°</td><td>'+separation(h,holds[0]).toFixed(3)+'°</td></tr>');
+ $('report').innerHTML=n?html+'</table>':'';
+ $('result').textContent=done?(wedge()?'Mean tilt on wedge '+(holds.slice(1,5).reduce((s,h)=>s+separation(h,holds[0]),0)/4).toFixed(3)+'° · Nominal 5°':'Largest change from baseline '+Math.max(...holds.slice(1).map(h=>separation(h,holds[0]))).toFixed(3)+'°'):'';
+ controls();
+}
+function finish(reason){
+ if(!running)return;
+ running=false;
+ const bad=rows.length<47||rows.length>53||rows.some((v,i)=>v.t-(i?rows[i-1].t:0)>.6||v.mode!=='filtered')||10-rows.at(-1).t>.6;
+ if(reason||bad){
+  $('note').textContent=reason||'Irregular data or a bump. Repeat this hold after settling.';
+  $('progress').value=0;
+ }else{
+  const h={name:labels()[holds.length],p:avg(rows,'p'),r:avg(rows,'r'),data:rows};
+  holds.push(h);unsaved=true;
+  $('note').textContent=h.name+' saved in this tab · '+rows.length+' readings.';
+  $('progress').value=10;
+ }
+ state(port?'Connected':'Offline',port?'live':'');render()
+}
+function interrupted(msg){
+ if(holds.length||running)fault=true;
+ finish(msg);last=-Infinity;render()
+}
+function line(s){
+ s=s.trim();if(!s)return;
+ $('line').textContent=s.slice(0,240);
+ const a=s.match(re);
+ if(!a){interrupted('Serial message or reset.');$('status').textContent='Waiting for readings. Check the message below.';return}
+ const p=+a[1],r=+a[2],g=+a[3];if(![p,r,g].every(Number.isFinite)){interrupted('Invalid reading.');return}
+ last=performance.now();$('status').textContent='Receiving angles. Keep the case still during each hold.';
+ for(const [id,val,u] of [['p',p,'°'],['r',r,'°'],['g',g,' g']])$(id).textContent=val.toFixed(2)+u;
+ if(running){
+ const t=(last-start)/1000;
+ if(t>=10){finish();return}
+ rows.push({t,p,r,g,mode:a[4].toLowerCase(),pu:+a[5],ru:+a[6],utc:new Date().toISOString()});
+ }
+ controls();
+}
+async function receive(){
+ const decoder=new TextDecoder();let buf='';
+ try{
+ while(true){
+ const {value,done}=await reader.read();if(done)break;
+ buf+=decoder.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop().slice(-2048);lines.forEach(line)
+ }
+ }catch(e){}finally{
+ reader.releaseLock();reader=null;
+ if(!closing)await release('Connection lost. Check USB and reconnect.');
+ }
+}
+async function release(msg){
+ closing=true;$('link').disabled=true;interrupted('Disconnected.');
+ try{await port.close()}catch(e){}
+ port=null;closing=false;$('link').disabled=false;$('link').textContent='Connect ESP32';$('status').textContent=msg;
+ for(const k of ['p','r','g'])$(k).textContent='—';
+ state('Offline');controls()
+}
+$('link').onclick=async()=>{
+ $('link').disabled=true;
+ if(port){if(running&&!confirm('Disconnect and end this recording early?')){$('link').disabled=false;return;}closing=true;try{await reader.cancel()}catch(e){}await pump;await release('Port released. You can reopen Arduino Serial Monitor.');return}
+ try{
+ port=await navigator.serial.requestPort();await port.open({baudRate:115200});
+ reader=port.readable.getReader();state('Connected','live');$('link').textContent='Disconnect';$('link').disabled=false;
+ $('line').textContent='Waiting for serial data…';$('status').textContent='Waiting for angles. Keep the rig still during calibration.';pump=receive()
+ }catch(e){await release(e.name==='NotFoundError'?'No port selected.':'Cannot open port. Close Serial Monitor and Serial Plotter, then try again.')}
+};
+
+$('record').onclick=()=>{
+ if(running){finish('Hold cancelled. Repeat this step.');return}
+ if(!port||fault||holds.length>=6||performance.now()-last>1200)return;
+ if(!holds.length)stamp=new Date().toISOString();
+ rows=[];start=performance.now();running=true;
+ $('progress').value=0;state('Recording','rec');controls();
+};
+$('test').onchange=render;
+$('undo').onclick=()=>{if(holds.length&&confirm('Discard the last hold and repeat that step?')){holds.pop();unsaved=!!holds.length;$('note').textContent='Repeat the indicated step.';$('progress').value=0;render()}};
+$('startover').onclick=()=>{if(unsaved&&!confirm('Discard recorded holds without downloading?'))return;holds=[];unsaved=false;fault=false;$('progress').value=0;$('note').textContent='Select the test and let the readings settle.';render()};
+$('save').onclick=()=>{
+ const rowsOut=['experiment,hold,position,received_utc,hold_elapsed_s,pitch_deg,roll_deg,accel_g,filter_mode,pitch_command_us,roll_command_us'];
+ holds.forEach((h,i)=>h.data.forEach(v=>rowsOut.push(['TVC_'+$('test').value,i+1,h.name,v.utc,v.t.toFixed(4),v.p,v.r,v.g,v.mode,v.pu,v.ru].join(','))));
+ const data=rowsOut.join('\r\n')+'\r\n';
+ const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='TVC_'+$('test').value+'_'+stamp.replace(/[:.]/g,'-')+(holds.length<6?'_partial':'')+'.csv';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);unsaved=false;
+};
+setInterval(()=>{
+ controls();
+ if(port&&Number.isFinite(last)&&performance.now()-last>1500){$('status').textContent='Data paused. Check the connection.';if(holds.length<6)interrupted('Data stream paused.')}
+ if(!running)return;
+ const t=(performance.now()-start)/1000;
+ if(t>=10)finish();
+ else{$('note').textContent='Keep still · '+(10-t).toFixed(1)+' s remaining';$('progress').value=t}
+},100);
+window.addEventListener('beforeunload',e=>{if(unsaved||running){e.preventDefault();e.returnValue=''}});
+if(!navigator.serial){$('status').textContent='Download the file and open directly in desktop Chrome or Edge.';$('link').disabled=true}
+render();
+</script>
+</html>

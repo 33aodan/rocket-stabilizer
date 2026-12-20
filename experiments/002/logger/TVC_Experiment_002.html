@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>TVC · Experiment 002 · Ten-minute drift</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f5;color:#152d3d;font:15px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:26px 24px}header,.bar,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.tag,small{font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.09em;text-transform:uppercase;color:#486374}header .tag{display:flex;align-items:center;gap:12px}h1{font-size:clamp(26px,4vw,37px);letter-spacing:-.04em;margin:3px 0 10px}p{margin:0 0 12px}section{background:white;border:1px solid #d7e1e6;border-radius:14px;padding:19px 23px;margin:14px 0}button{font:600 14px system-ui;cursor:pointer;background:#123448;color:white;border-radius:8px;padding:12px 18px;border:none}button:hover:enabled{filter:brightness(1.15)}button:disabled{background:#e7edef;color:#677c87;cursor:default}#record:enabled{background:#00796c}#save:enabled{background:#1547a0}#state{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}#state:before{content:'';display:inline-block;border-radius:50%;height:9px;width:9px;background:#93a3ac}#state.live:before{background:#008675}#state.rec:before{background:#df4f28}#status{margin:0;color:#425e71;font-size:14px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:10px}.metrics b{display:block;font:600 clamp(19px,3.4vw,31px) ui-monospace,Consolas,monospace;letter-spacing:-.05em}.p{color:#1761bd}.r{color:#af480e}canvas{display:block;width:100%;height:210px}progress{appearance:none;display:block;width:100%;height:6px;margin:15px 0;background:#edf2f4;border:0}progress::-webkit-progress-bar{background:#edf2f4}progress::-webkit-progress-value{background:#008675}.actions{justify-content:flex-start}#count{font:600 14px ui-monospace,monospace}#report{font-size:14px;margin-top:12px}#line{overflow-wrap:anywhere;display:block;color:#536b7a;font:13px/1.6 ui-monospace,monospace;margin:8px 0 0}details,footer{font-size:14px;color:#496172}summary{cursor:pointer;font-weight:600}details p{margin:8px 0}footer{margin:17px 0}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right}th:first-child,td:first-child{text-align:left}td,th{border-bottom:1px solid #e1e9ec;padding:6px}#note{font-size:14px;color:#385660}#note:empty{display:none}#note:not(:empty){margin-top:12px}
+.caption{font-size:13px;color:#526879;margin:8px 0}.caption span:first-child{font-weight:600}
+#report details{margin-top:14px}#report p{margin:12px 0 5px;color:#495f70}
+@media(max-width:590px){main{padding:18px 12px}section{padding:16px}.metrics{grid-template-columns:1fr 1fr}canvas{height:165px}button{padding:10px 13px}th,td{font-size:12px;padding:4px}}
+</style>
+<main>
+<header><div class="tag"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#123448"/><path d="M4 19h7l4-10 5 19 4-12 3 3h5" fill="none" stroke="#79ede1" stroke-width="2.4"/></svg>TVC &nbsp; / &nbsp; EXPERIMENT 002</div><span id="state">Offline</span></header>
+<h1>10-minute stationary drift test</h1>
+<p>With power off, unplug both servos and the battery. Power the ESP32 by USB only. Keep the frame upright and still. Use one calibration for the whole recording.</p>
+<section>
+<div class="bar"><div><small>01 &nbsp; ESP32-S3 &nbsp; / &nbsp; 115200 baud</small><p id="status" role="status">Close Arduino Serial Monitor and Serial Plotter before connecting.</p></div><button id="link">Connect ESP32</button></div>
+<code id="line">Waiting for serial data…</code>
+</section>
+<section>
+<div class="metrics"><div><small class="p">● Pitch</small><b class="p" id="p">—</b></div><div><small class="r">● Roll</small><b class="r" id="r">—</b></div><div><small>Acceleration</small><b id="g">—</b></div><div><small>Elapsed</small><b id="time">00:00</b></div></div>
+<div class="bar caption"><span>Angle relative to zero (°)</span><span>Light lines show readings. Dark lines show 10-second averages.</span></div>
+<canvas id="graph" role="img" aria-label="Recorded pitch and roll in degrees against elapsed minutes"></canvas>
+<progress id="progress" value="0" max="600"></progress>
+<div class="bar"><small>02 &nbsp; One continuous run · 10 min</small><span id="count">0 samples · ≈3,000 expected</span></div>
+<p id="note" role="status">Wait for live angles to settle. Keep the PC awake and this tab visible.</p>
+<div class="actions"><button id="record" disabled>Record 10 min</button><button id="save" disabled>Download CSV</button></div>
+<div id="report"></div>
+</section>
+<details><summary>What the results mean</summary>
+<p>Download one CSV when the timer reaches 10:00. Save it in Documents / TVC / data / raw / Experiment_002. Record any bumps, resets or cable movement in your notes. If the recording stops early, download the partial data before starting a new run.</p>
+<p>Change is the mean angle during minute 10 minus the mean during minute 1. The two windows are 0–60 s and 540–600 s. A gradual change and a sudden bump can lead to the same endpoint difference. Use the graph and minute means to distinguish them.</p>
+<p>The sketch reports about five readings per second. Times come from the PC. The graph overlays averages of consecutive 10-second windows. The CSV preserves individual readings, including any gyro-only samples. A flagged gap or unusual sample count means the recording needs review.</p>
+<p>The CSV includes recorded angles, acceleration magnitude, filter mode and commanded pulse widths in microseconds. These commands do not measure physical servo position. The logger sends no serial commands. Disconnecting the browser does not switch off the ESP32.</p>
+</details>
+<footer>Local only · Data stays in this tab until you download it. Use desktop Chrome or Edge and open the downloaded HTML file directly.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const DURATION=600, WINDOW=60, TARGET=3000;
+function clock(t){return [Math.floor(t/60),Math.floor(t%60)].map(x=>String(x).padStart(2,'0')).join(':')}
+
+function groupByTime(seconds){
+ const bins=Array.from({length:DURATION/seconds},(_,i)=>({p:0,r:0,n:0,t:(i+.5)*seconds}));
+ for(const a of rows){
+  const b=bins[Math.floor(a.t/seconds)];b.n++;b.p+=a.p;b.r+=a.r;
+ }
+ for(const b of bins)if(b.n){b.p/=b.n;b.r/=b.n}
+ return bins;
+}
+let port,reader,pump,closing=false,running=false,rows=[],last=-Infinity,start=0,stamp='',unsaved=false,interrupted=false,finished=false;
+const re=/^(?:Pitch|P)\s+(-?[\d.]+)\s+deg\s*\|\s*(?:Roll|R)\s+(-?[\d.]+)\s+deg\s*\|\s*([\d.]+)\s+g\s*\|\s*(filtered|gyro only)\s*\|\s*P\s+(\d+)\s+R\s+(\d+)\s+us$/i;
+function state(msg,cls=''){$('state').textContent=msg;$('state').className=cls}
+function draw(){
+ const el=$('graph'),w=el.clientWidth,h=el.clientHeight,dpr=window.devicePixelRatio||1;
+ el.width=w*dpr;el.height=h*dpr;const c=el.getContext('2d');c.scale(dpr,dpr);
+ const x=t=>51+(w-69)*t/DURATION;
+ let m=.1;for(const a of rows)m=Math.max(m,Math.abs(a.p),Math.abs(a.r));
+ const lim=Math.ceil(m*10)/10,y=v=>14+(h-43)*(1-v/lim)/2;
+ c.font='12px monospace';c.fillStyle='#546d7b';c.textAlign='right';
+ for(const v of [-lim,-lim/2,0,lim/2,lim]){
+ c.strokeStyle=v?'#e4eaed':'#a1b3bf';c.beginPath();c.moveTo(x(0),y(v));c.lineTo(x(DURATION),y(v));c.stroke();c.fillText(v.toFixed(2)+'°',46,y(v)+4)}
+ c.textAlign='center';
+ for(let t=0;t<=DURATION;t+=(w<560?120:60)){c.fillText(t/60+'m',x(t),h-7);c.strokeStyle='#e4eaed';c.beginPath();c.moveTo(x(t),14);c.lineTo(x(t),h-29);c.stroke()}
+ if(!rows.length){c.fillStyle='#fff';c.fillRect(w/2-65,y(0)-14,162,29);c.fillStyle='#546d7b';c.fillText('No recording yet',w/2+16,y(0)+4)}
+ for(const [k,color] of [['p','#1761bd'],['r','#af480e']]){
+ c.globalAlpha=.26;c.strokeStyle=color;c.lineWidth=1.1;c.beginPath();let prev=-2;
+ for(const a of rows){if(a.t-prev>1)c.moveTo(x(a.t),y(a[k]));else c.lineTo(x(a.t),y(a[k]));prev=a.t}c.stroke();
+ c.globalAlpha=1;c.lineWidth=2.5;c.beginPath();
+ let pen=false;
+ for(const b of groupByTime(10)){
+  if(b.n<40){pen=false;continue}
+  if(pen)c.lineTo(x(b.t),y(b[k]));else c.moveTo(x(b.t),y(b[k]));
+  pen=true;
+ }
+ c.stroke()}
+
+}
+function controls(){
+ $('record').disabled=!running&&(!port||closing||performance.now()-last>1200);
+ $('record').textContent=running?'End early':rows.length?'Record again':'Record 10 min';
+ $('save').disabled=running||!rows.length;
+}
+function finish(reason){
+ if(!running)return;
+ running=false; finished=!reason;
+ const gaps=rows.some((a,i)=>a.t-(i?rows[i-1].t:0)>1)||!rows.length||DURATION-rows[rows.length-1].t>1;
+ const mins=groupByTime(WINDOW);
+ interrupted=Boolean(gaps||reason||Math.abs(rows.length-TARGET)>30||mins.some(b=>b.n<285||b.n>315));
+ const gyro=rows.filter(a=>a.mode==='gyro only').length;
+ $('note').textContent=(reason||'Recording complete.')+' '+(!rows.length?'No readings captured.':interrupted?'Keep this CSV for review. Repeat the test for an uninterrupted baseline.':'Download the CSV before closing this tab.');
+ if(!reason){$('time').textContent='10:00';$('progress').value=DURATION}
+ if(rows.length){
+ const fmt=v=>v.toFixed(4)+'°';
+ let html='';
+ if(!interrupted){
+ html='<table><tr><th>Angle</th><th>Minute 1</th><th>Minute 10</th><th>Change</th></tr>';
+ for(const k of ['p','r']){
+ const first=mins[0][k],last=mins[9][k];
+ html+='<tr><td>'+(k==='p'?'Pitch':'Roll')+'</td><td>'+fmt(first)+'</td><td>'+fmt(last)+'</td><td><b>'+fmt(last-first)+'</b></td></tr>';
+ }
+ html+='</table><p>Change compares the last minute with the first. Check the graph for gradual shifts or sudden steps.</p>';
+ }
+ html+='<p>'+gyro+' gyro-only samples. '+(gyro?'Review any motion during the test.':'')+'</p>';
+ html+='<details><summary>Minute averages and sample counts</summary><table><tr><th>Minute</th><th>Pitch</th><th>Roll</th><th>Samples</th></tr>';
+ mins.forEach((b,i)=>{if(b.n)html+='<tr><td>'+(i+1)+'</td><td>'+fmt(b.p)+'</td><td>'+fmt(b.r)+'</td><td>'+b.n+'</td></tr>'});
+ $('report').innerHTML=html+'</table></details>';
+ }
+ state(port?'Connected':'Offline',port?'live':'');controls();draw();
+}
+function line(s){
+ s=s.trim();if(!s)return;
+ $('line').textContent=s.slice(0,240);
+ const a=s.match(re);
+ if(!a){last=-Infinity;controls();if(running)finish('Unexpected serial message.');$('status').textContent='Waiting for angle readings. Check the message below.';return}
+ const p=+a[1],r=+a[2],g=+a[3];if(![p,r,g].every(Number.isFinite)){last=-Infinity;finish('Invalid reading.');return}
+ last=performance.now();$('status').textContent='Receiving angles. Keep the rig still.';
+ for(const [id,val,u] of [['p',p,'°'],['r',r,'°'],['g',g,' g']])$(id).textContent=val.toFixed(2)+u;
+ if(running){
+ const t=(last-start)/1000;
+ if(t>=DURATION){finish();return}
+ rows.push({t,p,r,g,mode:a[4].toLowerCase(),pu:+a[5],ru:+a[6],utc:new Date().toISOString()});unsaved=true;
+ $('count').textContent=rows.length.toLocaleString('en-US')+' samples · ≈3,000 expected';draw();
+ }
+ controls();
+}
+async function receive(){
+ const decoder=new TextDecoder();let buf='';
+ try{
+ while(true){
+ const {value,done}=await reader.read();if(done)break;
+ buf+=decoder.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop().slice(-2048);lines.forEach(line)
+ }
+ }catch(e){}finally{
+ reader.releaseLock();reader=null;
+ if(!closing)await release('Connection lost. Check USB and reconnect.');
+ }
+}
+async function release(msg){
+ closing=true;$('link').disabled=true;finish('Disconnected.');last=-Infinity;
+ try{await port.close()}catch(e){}
+ port=null;closing=false;$('link').disabled=false;$('link').textContent='Connect ESP32';$('status').textContent=msg;
+ for(const k of ['p','r','g'])$(k).textContent='—';
+ state('Offline');controls()
+}
+$('link').onclick=async()=>{
+ $('link').disabled=true;
+ if(port){if(running&&!confirm('Disconnect and end this recording early?')){$('link').disabled=false;return;}closing=true;try{await reader.cancel()}catch(e){}await pump;await release('Port released. You can reopen Arduino Serial Monitor.');return}
+ try{
+ port=await navigator.serial.requestPort();await port.open({baudRate:115200});
+ reader=port.readable.getReader();state('Connected','live');$('link').textContent='Disconnect';$('link').disabled=false;
+ $('line').textContent='Waiting for serial data…';$('status').textContent='Waiting for angles. Keep the rig still during calibration.';pump=receive()
+ }catch(e){await release(e.name==='NotFoundError'?'No port selected.':'Cannot open port. Close Serial Monitor and Serial Plotter, then try again.')}
+};
+$('record').onclick=()=>{
+ if(running){if(confirm('End this recording early and keep the partial CSV?'))finish('Ended early.');return}
+ if(unsaved&&!confirm('Discard the previous run without downloading it?'))return;
+ if(!port||performance.now()-last>1200)return;
+ rows=[];start=performance.now();stamp=new Date().toISOString();running=true;interrupted=false;unsaved=false;finished=false;
+ $('count').textContent='0 samples · ≈3,000 expected';$('time').textContent='00:00';$('progress').value=0;$('report').textContent='';$('note').textContent='Keep the frame still, the PC awake and the tab visible. Leave the USB cable alone.';
+ state('Recording','rec');controls();draw();
+};
+$('save').onclick=()=>{
+ const data=['received_utc,elapsed_s,pitch_deg,roll_deg,accel_g,filter_mode,pitch_command_us,roll_command_us',...rows.map(a=>[a.utc,a.t.toFixed(4),a.p,a.r,a.g,a.mode,a.pu,a.ru].join(','))].join('\r\n')+'\r\n';
+ const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='TVC_002_drift_10min_'+stamp.replace(/[:.]/g,'-')+(!finished?'_partial':interrupted?'_check':'')+'.csv';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);unsaved=false;
+};
+setInterval(()=>{
+ controls();
+ if(port&&Number.isFinite(last)&&performance.now()-last>1200)$('status').textContent='Data paused. Check the USB and IMU connections.';
+ if(!running)return;
+ const t=(performance.now()-start)/1000;
+ if(t>=DURATION)finish();
+ else if(performance.now()-last>2500)finish('Data stream paused.');
+ else{$('time').textContent=clock(t);$('progress').value=t}
+},100);
+window.addEventListener('resize',draw);
+window.addEventListener('beforeunload',e=>{if(unsaved||running){e.preventDefault();e.returnValue=''}});
+if(!navigator.serial){$('status').textContent='Download this file and open it directly in desktop Chrome or Edge. Serial access is unavailable here.';$('link').disabled=true}
+draw();
+</script>
+</html>
